@@ -23,6 +23,11 @@ try:
     found={s['name'] for s in data['skills'] if s.get('enabled',True)}
     print('Detected:',sorted(wanted & found),'Missing:',sorted(wanted-found),'Skill errors:',len(data.get('errors',[])))
     if wanted-found: sys.exit(1)
+    send('mcpServerStatus/list',{},3)
+    servers=receive(3)['data']
+    tools=next((set(s['tools']) for s in servers if s['name']=='pi_bridge'),set())
+    print('Bridge tools:',sorted(tools))
+    if not {'bridge_status','recall'} <= tools: sys.exit(1)
 finally:
     p.stdin.close()
     timer.cancel()

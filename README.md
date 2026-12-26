@@ -23,3 +23,15 @@ Codex native memories remain under the user's existing controls. The original ho
 ## Undo
 
 Remove the marked block from ~/.codex/AGENTS.md and remove only newly installed skill folders under ~/.agents/skills. Use `codex plugin remove ponytail@ponytail` then `codex plugin marketplace remove ponytail` if these were added by this setup. Keep pre-existing skills.
+
+## Pi bridge
+
+Run install.ps1 from a permanent checkout with Node 22+ and restart Codex. Check registration with `codex mcp get pi_bridge`. Request `bridge_status` or ask Codex to use `recall` for a topic. The global instructions request recall when relevant. There is no automatic hook on every prompt.
+
+The stdio MCP server reads ~/.pi/agent/active-memory/vectors.json (Pi Active Memory 1.9.0 JSON v1). It selects active global records and matches project IDs using the origin URL or working directory, as Pi does. Clones with the same origin share project history. The working directory is the MCP process cwd. Results enter the Codex conversation. Redaction is best effort. No writes, background capture, feedback, compaction or steering into Pi.
+
+Default ranking uses local keyword overlap weighted by rarity. Optional semantic lookup sends the short query to OpenRouter for a paid embedding. To opt in, set `env = { PI_BRIDGE_EMBEDDINGS = "1" }` and `env_vars = ["OPENROUTER_API_KEY"]` inside the existing [mcp_servers.pi_bridge] table and restart. Only matching perplexity/pplx-embed-v1-0.6b vectors are used. Missing keys or errors leave local search available.
+
+With billion-context 0.1.219 in the Pi npm tree, the bridge uses its proxy discovery and queries the loopback plugin API. It requires the current Codex thread ID and a matching live session before sending a search. No latest-session fallback. Start a routed CLI session with bili-codex.ps1 to populate that history. Desktop-only threads normally have no Bili history. The bridge does not change traffic routing or compress requests itself.
+
+Run `node --test bridge.test.mjs` for synthetic checks. To disconnect, run `codex mcp remove pi_bridge` and remove the recall guidance in ~/.codex/AGENTS.md. Rerunning the full installer restores both.

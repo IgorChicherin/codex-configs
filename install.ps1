@@ -64,3 +64,17 @@ if ($before -cne $after) {
     [IO.File]::WriteAllText($path,$after,$utf8)
 }
 Write-Output "Configured $path and $skills"
+if (!$SkillsOnly) {
+    $bridge = Join-Path $PSScriptRoot 'bridge.mjs'
+    if (!(Test-Path $bridge)) {throw 'Missing bridge.mjs'}
+    $current = Get-Content $config -Raw
+    if (!$current.Contains('[mcp_servers.pi_bridge]')) {
+        Save-Original $config 'before-bridge.toml'
+        $node = (Get-Command node.exe -CommandType Application | Select-Object -First 1).Source
+        codex mcp add pi_bridge -- $node $bridge
+        if ($LASTEXITCODE) {throw 'Could not register pi_bridge'}
+    } else {
+        $entry = codex mcp get pi_bridge --json | ConvertFrom-Json
+        if (!$entry.enabled -or $entry.transport.args[0] -ne $bridge) {throw 'Existing pi_bridge has a different path or is disabled. Check codex mcp get pi_bridge.'}
+    }
+}
