@@ -45,7 +45,10 @@ async function memory(query,limit,cwd,semantic) {
     const data=JSON.parse(await readFile(join(agent,'active-memory','vectors.json'),'utf8'))
     if(data.version!==1 || !Array.isArray(data.rows)) throw Error()
     let vector,mode='local'
-    if(semantic && process.env.PI_BRIDGE_EMBEDDINGS==='1' && process.env.OPENROUTER_API_KEY) {
+    const enabled=process.env.PI_BRIDGE_EMBEDDINGS==='1'
+    const ready=enabled && !!process.env.OPENROUTER_API_KEY
+    if(!semantic) return {mode:ready?'hybrid configured':'local',embeddings:ready?'configured':enabled?'key unavailable':'disabled',dimension:data.dimension,hits:[]}
+    if(ready) {
       try {
         const res=await fetch('https://openrouter.ai/api/v1/embeddings',{method:'POST',redirect:'error',
           signal:AbortSignal.timeout(6000),headers:{'content-type':'application/json',authorization:'Bearer '+process.env.OPENROUTER_API_KEY},

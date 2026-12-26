@@ -1,6 +1,6 @@
 # Requires PowerShell 7
 #Requires -Version 7.0
-param([string]$Root = $HOME, [switch]$SkillsOnly)
+param([string]$Root = $HOME, [switch]$SkillsOnly, [switch]$Semantic)
 $ErrorActionPreference = 'Stop'
 $codexHome = Join-Path $Root '.codex'
 $skills = Join-Path $Root '.agents/skills'
@@ -78,3 +78,4 @@ if (!$SkillsOnly) {
         if (!$entry.enabled -or $entry.transport.args[0] -ne $bridge) {throw 'Existing pi_bridge has a different path or is disabled. Check codex mcp get pi_bridge.'}
     }
 }
+if ($Semantic -and !$SkillsOnly) { & "$PSScriptRoot/enable-semantic.ps1" }
