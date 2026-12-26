@@ -79,3 +79,15 @@ if (!$SkillsOnly) {
     }
 }
 if ($Semantic -and !$SkillsOnly) { & "$PSScriptRoot/enable-semantic.ps1" }
+if (!$SkillsOnly) {
+    $agentsDir = Join-Path $codexHome 'agents'
+    New-Item -ItemType Directory -Force $agentsDir | Out-Null
+    foreach ($profile in Get-ChildItem "$PSScriptRoot/agents" -Filter '*.toml' -File) {
+        $dest = Join-Path $agentsDir $profile.Name
+        if (Test-Path -LiteralPath $dest) {
+            if ((Get-FileHash $dest).Hash -eq (Get-FileHash $profile.FullName).Hash) {continue}
+            Save-Original $dest $profile.Name
+        }
+        Copy-Item -LiteralPath $profile.FullName -Destination $dest
+    }
+}

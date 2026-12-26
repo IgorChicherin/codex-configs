@@ -45,3 +45,19 @@ The built-in OpenAI provider uses the local reverse proxy at 127.0.0.1:18787 for
 Check with `node bili-desktop.mjs --check` and `node test-proxy.mjs`. The latter runs a real compression and retrieval test against a temporary synthetic local upstream and creates a test thread. Ask for acp_status inside a new chat. Tool approval may be required.
 
 **Rollback** with `pwsh -File "$HOME/Work/codex-configs/desktop.ps1" -Disable` and restart Codex. This removes the managed model route, bili tool registration and bridge pin, preserving semantic lookup. It leaves local session data and any currently running server intact. If the route is unavailable, run this command from a separate PowerShell window. Config backups are in ~/.codex/backups/desktop-*.
+
+## Fleet agents
+
+Full installation copies the five personal profiles from `agents/` to `~/.codex/agents/`. Same-name files with different contents are backed up under `~/.codex/backups/codex-configs-*`. The custom worker takes precedence over the built-in worker. Agent instructions ask all roles except worker to stay read-only. They share the parent sandbox and permissions.
+
+| Role | Model | Assignment |
+| --- | --- | --- |
+| researcher | gpt-5.6-luna | Trace code and gather evidence |
+| worker | gpt-5.6-sol | Implement and test |
+| reviewer | gpt-5.6-sol | Review changes and risks |
+| planner | gpt-5.6-sol | Plan implementation |
+| oracle | gpt-6-astra | Assess technical tradeoffs |
+
+Model IDs match `pi-configs/pi/.pi/acp.json` without Pi's provider prefix. Example request in a fresh thread: “Use the researcher agent to trace the request path, then have the reviewer check failure handling.” Codex handles delegation. Pi's /acp-fleet UI is separate.
+
+Run `python verify.py` with Python 3.11+ to compare installed profiles and, if present, the sibling Pi configuration. To undo, remove only these five personal profiles and restore any previous files from backup.

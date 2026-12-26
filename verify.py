@@ -32,3 +32,17 @@ finally:
     p.stdin.close()
     timer.cancel()
     p.wait(timeout=8)
+from pathlib import Path
+import tomllib
+repo = Path(__file__).resolve().parent
+pi = repo.parent / 'pi-configs/pi/.pi/acp.json'
+roles = json.loads(pi.read_text(encoding='utf-8-sig'))['delegate']['agents'] if pi.exists() else {}
+for name in ('researcher','worker','reviewer','planner','oracle'):
+    src = repo / 'agents' / (name + '.toml')
+    dest = Path.home() / '.codex/agents' / src.name
+    profile = tomllib.loads(dest.read_text(encoding='utf-8'))
+    if profile != tomllib.loads(src.read_text(encoding='utf-8')) or profile['name'] != name:
+        sys.exit(f'Agent mismatch: {name}')
+    if roles and 'openai/' + profile['model'] != roles[name]['model']:
+        sys.exit(f'Pi model mismatch: {name}')
+    print(name, profile['model'])
